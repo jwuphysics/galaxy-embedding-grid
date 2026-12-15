@@ -1,0 +1,10 @@
+# Over GitHub's 100 MB file limit; rebuild with pipeline/01_fetch_hsc.py and pipeline/02_embed.py --models none
+data/flux_grz.npy
+data/rgb96.npy
+data/thumb64.npy
+
+.venv/
+__pycache__/
+*.pyc
+logs_*.txt
+.DS_Store

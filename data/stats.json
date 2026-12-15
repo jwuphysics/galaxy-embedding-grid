@@ -1,0 +1,51 @@
+{
+  "n": 10000,
+  "grid": [
+    100,
+    100
+  ],
+  "k": 10,
+  "umap": {
+    "n_neighbors": 25,
+    "min_dist": 0.15,
+    "metric": "cosine",
+    "seed": 42
+  },
+  "mknn_astropt_vit": 0.03548,
+  "knn_r2": {
+    "g − i color": {
+      "astropt": 0.7366453579103549,
+      "vit": 0.6844213917877806
+    },
+    "i magnitude": {
+      "astropt": 0.7779447356429913,
+      "vit": 0.6836869454677592
+    },
+    "Size (log r½)": {
+      "astropt": 0.5583101823498098,
+      "vit": 0.5160402642745868
+    },
+    "Ellipticity": {
+      "astropt": 0.3162667478853979,
+      "vit": 0.5041823708507177
+    }
+  },
+  "astropt": {
+    "snap_mean_sq_disp_cells": 322.13730203480105,
+    "certified_optimal": true,
+    "gap": 0.00036790547892451286,
+    "seconds": 0.31,
+    "knn_preserved_umap_to_grid": 0.56612,
+    "knn_preserved_highdim_to_umap": 0.08628999999999999,
+    "knn_preserved_highdim_to_grid": 0.07185000000000001
+  },
+  "vit": {
+    "snap_mean_sq_disp_cells": 104.18344523350407,
+    "certified_optimal": true,
+    "gap": 0.00014525000005960464,
+    "seconds": 0.25,
+    "knn_preserved_umap_to_grid": 0.6247799999999999,
+    "knn_preserved_highdim_to_umap": 0.07879,
+    "knn_preserved_highdim_to_grid": 0.07080999999999998
+  }
+}

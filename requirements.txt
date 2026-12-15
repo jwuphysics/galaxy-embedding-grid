@@ -1,0 +1,13 @@
+torch
+torchvision
+transformers
+huggingface_hub
+astropt
+pyarrow
+pandas
+umap-learn
+scikit-learn
+scipy
+shufflesnap>=0.5
+pillow
+numpy
