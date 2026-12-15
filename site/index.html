@@ -197,20 +197,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function getBytes(url, track, onLen) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + ' ' + r.status);
-  if (onLen) onLen(+r.headers.get('content-length') || 0);
+  // a compressed response's Content-Length counts compressed bytes, but the reader yields decompressed ones
+  if (onLen) onLen(r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0);
   if (!r.body) { const b = new Uint8Array(await r.arrayBuffer()); if (track) track(b.length); return b; }
   const rd = r.body.getReader(), parts = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (track) track(value.length); }
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
 const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB';
-let got = 0, want = 0;
-const first = n => { got += n; $('#st-n').textContent = want ? `${kb(got)} of ${kb(want)}` : kb(got); if (want) $('#st-b').style.width = Math.min(100, got / want * 100) + '%'; };
-const expect = n => { want += n; first(0); };
+let got = 0, sized = 0, want = 0; // all bytes; bytes of files with a known length; their total length
+const show = () => { $('#st-n').textContent = want ? `${kb(Math.min(sized, want))} of ${kb(want)}` : kb(got); if (want) $('#st-b').style.width = Math.min(100, sized / want * 100) + '%'; };
+const firstLoad = url => { let known = false;
+  return getBytes(url, n => { got += n; if (known) sized += n; show(); }, len => { if (len) { known = true; want += len; } show(); }); };
 const webp = b => new Blob([b], { type: 'image/webp' });
 const pMan = fetch('manifest.json').then(r => r.json());
-const pLay = getBytes('grid.json', first, expect).then(b => JSON.parse(new TextDecoder().decode(b)));
-const pA16 = getBytes('a16.webp', first, expect).then(webp);
+const pLay = firstLoad('grid.json').then(b => JSON.parse(new TextDecoder().decode(b)));
+const pA16 = firstLoad('a16.webp').then(webp);
 
 async function main() {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false });

@@ -10,10 +10,13 @@ The data and preprocessing follow [The Platonic Universe](https://arxiv.org/abs/
 [ShuffleSnap](https://github.com/kylemcdonald/shufflesnap), and the viewer takes its cue from
 [latent-space](https://github.com/enjalot/latent-space).
 
+**Live viewer:** https://jwuphysics.github.io/galaxy-embedding-grid/
+
 ## Running it
 
 You can rebuild everything with `./run_all.sh`, which takes about 15 minutes on 4 CPU cores. Then serve
 `site/` with any static file server, for example `(cd site && python3 -m http.server 8000)`.
+When you push changes to `site/` on `main`, `.github/workflows/pages.yml` republishes the live viewer.
 
 | Step | Script | What it does | Time |
 |---|---|---|---|
