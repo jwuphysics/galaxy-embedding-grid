@@ -16,7 +16,8 @@ The data and preprocessing follow [The Platonic Universe](https://arxiv.org/abs/
 
 You can rebuild everything with `./run_all.sh`, which takes about 15 minutes on 4 CPU cores. Then serve
 `site/` with any static file server, for example `(cd site && python3 -m http.server 8000)`.
-When you push changes to `site/` on `main`, `.github/workflows/pages.yml` republishes the live viewer.
+GitHub Pages serves this repo's `main` branch as-is (the `.nojekyll` file turns off Jekyll), so any change
+you push to `site/` goes live in a minute or two. The `index.html` at the top level just forwards to `site/`.
 
 | Step | Script | What it does | Time |
 |---|---|---|---|
