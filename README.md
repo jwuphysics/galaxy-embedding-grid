@@ -67,6 +67,35 @@ A few things worth knowing:
 * The ViT learned from everyday photos, not survey images, and the two models are close in size
   (95M and 86M parameters).
 
+## Euclid version
+
+`euclid/` does the same thing for 10,000 random galaxies from **Euclid Q1**, with two different models.
+The **MAE** is the masked autoencoder from [Wu & Walmsley (2025)](https://arxiv.org/abs/2510.23749). It learned
+by filling in Euclid images with most of their pixels hidden, and it never saw a label. **Zoobot** learned to
+answer Galaxy Zoo questions about each galaxy's shape. Both sets of embeddings are already on HuggingFace, so we
+don't run either model. `euclid/run_all.sh` rebuilds everything in about 5 minutes, and the viewer is in
+`euclid/site/`.
+
+**Live viewer:** https://jwuphysics.github.io/galaxy-embedding-grid/euclid/site/
+
+* **Images:** [`mwalmsley/euclid_q1`](https://huggingface.co/datasets/mwalmsley/euclid_q1), config
+  `v1-gz_arcsinh_vis_y`. Each one combines the VIS and Y bands and is cropped to fit its galaxy. Like the
+  HSC viewer, it opens in Close-up, which shows the middle half of each image.
+* **Embeddings:** [`mwalmsley/euclid_q1_embeddings`](https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings).
+  We use the MAE's last layer (384 numbers per galaxy) and Zoobot ConvNeXt-Base (1,024 numbers). The paper used
+  Zoobot ConvNeXt-Nano, but its embeddings aren't posted. The MAE's layers 9, 10, and 11 give nearly the same results.
+* **Download size:** the images and the embeddings are stored in different random orders. So the fetch first reads
+  every galaxy's ID, which is cheap, and then downloads only the chunks where the two overlap. That comes to
+  about 1 GB instead of 11 GB.
+* **Catalog values** (redshift, stellar mass, fluxes, shape) come from
+  [`juanpabloalfonzo/euclid-morphology-catalog`](https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog).
+  Its Galaxy Zoo answers are Zoobot's predictions, not volunteer votes. We couldn't use the volunteer votes in
+  `mwalmsley/gz_euclid`, because they cover other parts of the sky.
+
+What we see: the MAE's neighbors are better at predicting brightness, size, color, and redshift. Zoobot's neighbors
+are better at predicting Galaxy Zoo answers, but those answers are Zoobot's own predictions. The two models share
+3.0% of each galaxy's 10 nearest neighbors, so they mostly disagree about which galaxies look alike.
+
 ## Why it loads fast
 
 * **The first paint is 524 KB:** `manifest.json`, `grid.json` (which cell each galaxy goes in), and

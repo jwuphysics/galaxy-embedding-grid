@@ -1,0 +1,140 @@
+{
+  "n": 10000,
+  "grid": [
+    100,
+    100
+  ],
+  "k": 10,
+  "mae_block": 11,
+  "dims": {
+    "mae": 384,
+    "zoobot": 1024
+  },
+  "umap": {
+    "n_neighbors": 25,
+    "min_dist": 0.15,
+    "metric": "cosine",
+    "seed": 42
+  },
+  "mae_blocks": {
+    "9": {
+      "Brightness (VIS mag)": 0.864624697590648,
+      "Color (VIS − H)": 0.4540069845730509,
+      "Size (Kron radius)": 0.9004610613484133,
+      "Flattening (ellipticity)": 0.8018577687064303,
+      "Light profile (Sérsic index)": 0.7064960578592154,
+      "Redshift (photo-z)": 0.35866110815331886,
+      "Stellar mass": 0.3686437240381911,
+      "Smooth*": 0.7300560991309905,
+      "Edge-on disk*": 0.7808175873844819,
+      "Spiral arms*": 0.1423259248271057,
+      "Star or artifact*": 0.7582246064369783
+    },
+    "10": {
+      "Brightness (VIS mag)": 0.8659593933677961,
+      "Color (VIS − H)": 0.44900410862445095,
+      "Size (Kron radius)": 0.9021170687776199,
+      "Flattening (ellipticity)": 0.8035316856247741,
+      "Light profile (Sérsic index)": 0.7044949498227857,
+      "Redshift (photo-z)": 0.35693881602790256,
+      "Stellar mass": 0.364404928722848,
+      "Smooth*": 0.7271689812395516,
+      "Edge-on disk*": 0.7656738586212989,
+      "Spiral arms*": 0.12864725440328295,
+      "Star or artifact*": 0.7611301224966327
+    },
+    "11": {
+      "Brightness (VIS mag)": 0.8639164271344807,
+      "Color (VIS − H)": 0.43264366123139697,
+      "Size (Kron radius)": 0.9005892236481472,
+      "Flattening (ellipticity)": 0.8013793686874698,
+      "Light profile (Sérsic index)": 0.6970786397300983,
+      "Redshift (photo-z)": 0.3462373010391714,
+      "Stellar mass": 0.35576704228187417,
+      "Smooth*": 0.7125512649116528,
+      "Edge-on disk*": 0.7509280256224626,
+      "Spiral arms*": 0.09862115376304603,
+      "Star or artifact*": 0.7569412596904653
+    }
+  },
+  "mknn": 0.030289999999999997,
+  "knn_r2": {
+    "Brightness (VIS mag)": {
+      "mae": 0.8639164271344807,
+      "zoobot": 0.694963109552672
+    },
+    "Color (VIS − H)": {
+      "mae": 0.43264366123139697,
+      "zoobot": 0.31143089393722356
+    },
+    "Size (Kron radius)": {
+      "mae": 0.9005892236481472,
+      "zoobot": 0.7412536211214074
+    },
+    "Flattening (ellipticity)": {
+      "mae": 0.8013793686874698,
+      "zoobot": 0.772117704519612
+    },
+    "Light profile (Sérsic index)": {
+      "mae": 0.6970786397300983,
+      "zoobot": 0.7164456493993051
+    },
+    "Redshift (photo-z)": {
+      "mae": 0.3462373010391714,
+      "zoobot": 0.18263723708216573
+    },
+    "Stellar mass": {
+      "mae": 0.35576704228187417,
+      "zoobot": 0.2983931446912773
+    },
+    "Smooth*": {
+      "mae": 0.7125512649116528,
+      "zoobot": 0.94722685502027
+    },
+    "Edge-on disk*": {
+      "mae": 0.7509280256224626,
+      "zoobot": 0.9730939149939128
+    },
+    "Spiral arms*": {
+      "mae": 0.09862115376304603,
+      "zoobot": 0.8263612916635166
+    },
+    "Star or artifact*": {
+      "mae": 0.7569412596904653,
+      "zoobot": 0.9385151900034969
+    }
+  },
+  "knn_r2_n": {
+    "Brightness (VIS mag)": 10000,
+    "Color (VIS − H)": 9725,
+    "Size (Kron radius)": 10000,
+    "Flattening (ellipticity)": 10000,
+    "Light profile (Sérsic index)": 10000,
+    "Redshift (photo-z)": 9817,
+    "Stellar mass": 9609,
+    "Smooth*": 10000,
+    "Edge-on disk*": 3190,
+    "Spiral arms*": 2316,
+    "Star or artifact*": 10000
+  },
+  "mean_direction_sq_norm": {
+    "mae": 0.933214008808136,
+    "zoobot": 0.6789169311523438
+  },
+  "mae": {
+    "snap_mean_sq_disp_cells": 608.7976803724863,
+    "certified_optimal": true,
+    "seconds": 0.15,
+    "knn_preserved_umap_to_grid": 0.6098100000000001,
+    "knn_preserved_highdim_to_umap": 0.09573,
+    "knn_preserved_highdim_to_grid": 0.08446
+  },
+  "zoobot": {
+    "snap_mean_sq_disp_cells": 701.5246176222703,
+    "certified_optimal": true,
+    "seconds": 0.16,
+    "knn_preserved_umap_to_grid": 0.57731,
+    "knn_preserved_highdim_to_umap": 0.13845,
+    "knn_preserved_highdim_to_grid": 0.11625
+  }
+}

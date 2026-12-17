@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euclid galaxy embedding grid</title>
+<meta name="claude:search" content="An interactive map of 10,000 Euclid Q1 galaxy images placed on a 100 by 100 grid by two foundation-model embeddings: a self-supervised masked autoencoder and the supervised Zoobot. Pan and zoom the mosaic, switch between the two arrangements or their UMAP scatter, color galaxies by brightness, color, size, redshift or model agreement, and click one to compare its nearest neighbors under each model.">
+<meta name="description" content="10,000 Euclid Q1 galaxies on a 100 × 100 grid, arranged by a masked autoencoder or by Zoobot. Switch models, zoom in, and compare any galaxy's neighbors.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Euclid galaxy embedding grid">
+<meta property="og:description" content="10,000 Euclid Q1 galaxies placed on a 100 × 100 grid by a masked autoencoder and by Zoobot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#0b0d12;--panel:#10131a;--raise:#181c26;--step:#202531;--well:#07080b;--line:#252b37;--ink:#ecebe7;--soft:#d6d5d0;--mute:#a3a9b4;
+  --ast:#e76624;--vit:#00a888;
+  --sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;
+  --r-sm:4px;--r-md:6px;--r-lg:8px;
+  --ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+dd,.mags,#legend .lx,.row b,.oid{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#tip,#pill,.num,b{font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:16px;top:-64px;z-index:5;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r-md);font-weight:500;text-decoration:none}
+.skip:focus{top:8px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+header>div:first-child{flex:1 1 300px}
+h1{font:600 26px/1.1 var(--sans);letter-spacing:-.02em;margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+
+button,select{font:500 15px/1 var(--sans);color:var(--ink);min-height:44px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--panel)}
+.seg button{background:none;border:0;padding:0 16px;cursor:pointer;color:var(--mute);display:inline-flex;align-items:center;gap:8px;transition:background-color 120ms var(--ease),color 120ms var(--ease),transform 90ms var(--ease)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--step);color:var(--ink)}
+.seg button:disabled{opacity:.45;cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;display:inline-block;opacity:.6}
+[aria-pressed=true] .dot,h3 .dot{opacity:1}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:0 16px;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),transform 120ms var(--ease)}
+.field{display:inline-flex;align-items:center;gap:8px}
+.field label{font-size:13px;font-weight:500;color:var(--mute)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:0 12px;font-size:16px;cursor:pointer}
+@media(hover:hover) and (pointer:fine){
+  .seg button:not(:disabled):hover{color:var(--ink);background:var(--raise);transition-duration:150ms}
+  .seg button[aria-pressed=true]:hover{background:var(--step)}
+  .btn:hover{background:var(--raise);border-color:#343b4a;transform:translateY(-1px);transition-duration:150ms}
+  select:hover{border-color:#343b4a}
+}
+.seg button:not(:disabled):active{transform:scale(.985);transition-duration:90ms}
+.btn:active{transform:translateY(1px) scale(.985);transition-duration:90ms}
+
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;container-type:size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl.drag{cursor:grabbing}
+#status{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.skel{width:min(96cqw,96cqh);aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-sm);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:10% 10%;background-position:-1px -1px}
+.skel>div{background:var(--bg);padding:16px 24px;border-radius:var(--r-md);text-align:center;color:var(--mute);font-size:15px;width:min(280px,90%)}
+.skel p{margin:0}
+.bar{height:4px;background:var(--raise);border-radius:2px;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width 150ms var(--ease)}
+#pill{position:absolute;right:12px;bottom:12px;background:rgba(11,13,18,.88);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 12px;font-size:13px;color:var(--mute);pointer-events:none;transition:opacity 400ms var(--ease)}
+#tip{position:absolute;pointer-events:none;background:rgba(16,19,26,.96);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 8px;font-size:13px;line-height:1.4;white-space:nowrap;transform:translate(16px,16px)}
+#legend{position:absolute;left:12px;bottom:12px;background:rgba(11,13,18,.9);border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 12px;font-size:13px;width:min(264px,calc(100% - 24px))}
+#legend .ramp{height:8px;border-radius:2px;margin:8px 0 4px;background:linear-gradient(90deg,#0e3d7e,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd)}
+#legend .lx{display:flex;justify-content:space-between;color:var(--mute)}
+
+aside{width:360px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:24px}
+aside h2{font:600 20px/1.25 var(--sans);letter-spacing:-.01em;margin:0 0 12px}
+aside h3{font:600 15px/1.35 var(--sans);margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+aside h3 span.mute{flex-basis:100%;font-weight:400;font-size:13px;color:var(--mute)}
+aside p{margin:0 0 12px;color:var(--soft)}
+.blk{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
+.small{font-size:13px;color:var(--mute)}
+aside a{color:var(--ink);text-decoration:none;
+  background:linear-gradient(currentColor,currentColor) 100% 100%/0 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;
+  transition:background-size 120ms var(--ease)}
+aside a:hover{background-position:0 100%,0 100%;background-size:100% 1px,100% 1px;transition-duration:150ms}
+.rows{display:grid;gap:8px;margin:12px 0 0}
+.prop{font-size:13px;color:var(--soft);margin-top:4px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.row b{font-weight:400;color:var(--ink);text-align:right}
+.track{height:8px;background:var(--raise);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--c);border-radius:0 2px 2px 0}
+kbd{font:500 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-sm);padding:0 4px;color:var(--ink)}
+
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+#big{width:136px;height:136px;border-radius:var(--r-md);background:var(--well);display:block}
+.oid{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere;margin:0 0 8px;letter-spacing:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
+.mags{width:100%;border-collapse:collapse;margin:16px 0 0;font-size:14px}
+.mags th{color:var(--mute);font:500 13px var(--sans);text-align:right;padding:4px 0}
+.mags th:first-child,.mags td:first-child{text-align:left;color:var(--mute);font-family:var(--sans);font-size:13px}
+.mags td{text-align:right;padding:4px 0 4px 8px;border-top:1px solid var(--line)}
+.mags th+th{padding-left:8px}.mags td:first-child{padding-left:0}
+.nb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:24px}
+.nb button{padding:0;border:2px solid transparent;border-radius:var(--r-md);background:var(--well);cursor:pointer;aspect-ratio:1;min-height:44px;overflow:hidden;transition:border-color 120ms var(--ease)}
+.nb button.both{border-color:var(--ink)}
+.nb canvas{width:100%;height:100%;display:block;transition:transform 400ms var(--ease)}
+@media(hover:hover) and (pointer:fine){.nb button:hover canvas{transform:scale(1.03);transition-duration:600ms}.nb button:not(.both):hover{border-color:#343b4a}}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+
+@media(max-width:900px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:44%;padding:16px}.ctl{margin-left:0}}
+@media(max-width:600px){header{padding:12px 16px}header p{display:none}.ctl{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.ctl>*{flex:none}aside{max-height:36%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#info">Skip to the details panel</a>
+<header>
+  <div>
+    <h1>Euclid galaxy embedding grid</h1>
+    <p>10,000 Euclid Q1 galaxies on a 100 × 100 grid. Pick a model and you can watch them rearrange.</p>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Arrange by model">
+      <button id="m0" aria-pressed="true" style="--c:var(--ast)"><span class="dot"></span>MAE</button>
+      <button id="m1" aria-pressed="false" style="--c:var(--vit)"><span class="dot"></span>Zoobot</button>
+    </div>
+    <div class="seg" role="group" aria-label="Layout">
+      <button id="v0" aria-pressed="true">Grid</button>
+      <button id="v1" aria-pressed="false" disabled>UMAP</button>
+    </div>
+    <div class="seg" role="group" aria-label="Framing">
+      <button id="f0" aria-pressed="true" title="Show the middle half of each image">Close-up</button>
+      <button id="f1" aria-pressed="false" title="Show the whole image the models saw">Full</button>
+    </div>
+    <div class="field">
+      <label for="color">Color</label>
+      <select id="color" disabled>
+        <option value="none">Image</option>
+        <option value="vis">Brightness</option>
+        <option value="vh">Color</option>
+        <option value="size">Size</option>
+        <option value="z">Redshift</option>
+        <option value="pr">Star or artifact</option>
+        <option value="agree">Model agreement</option>
+      </select>
+    </div>
+    <button id="fit" class="btn" title="Fit the map to the window (F)">Fit map</button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="gl" aria-label="Grid of galaxy images. Drag to pan, scroll or pinch to zoom, and click a galaxy to see its details."></canvas>
+    <div id="status"><div class="skel"><div><p id="st-t">Loading 10,000 galaxies</p><div class="bar"><i id="st-b"></i></div><p id="st-n" class="small">0 KB</p></div></div></div>
+    <div id="legend" hidden><div id="lt"></div><div class="ramp"></div><div class="lx"><span id="l0"></span><span id="l1"></span></div></div>
+    <div id="tip" hidden></div>
+    <div id="pill" hidden></div>
+  </div>
+  <aside id="info" tabindex="-1">
+    <div id="about">
+      <h2>The MAE sorts galaxies by brightness and size, Zoobot by Galaxy Zoo type</h2>
+      <p>Every tile is a Euclid image of one galaxy, made from the VIS and Y bands and cropped to fit that galaxy. We arranged the same 10,000 galaxies with two models. The MAE learned by filling in images with most of their pixels hidden, and it never saw a label. Zoobot learned to answer Galaxy Zoo questions about each galaxy's shape. UMAP squashes each model's embedding down to 2D, and ShuffleSnap snaps the result onto this grid.</p>
+      <p>Switch models and you can follow each galaxy to its new spot. Click any galaxy to see who its neighbors are under each model.</p>
+      <div class="blk">
+        <h3>What the neighbors tell us</h3>
+        <p class="small">Take a galaxy's 10 nearest neighbors under a model, average their catalog values, and see how well that guesses the galaxy's own value. The bars show R², where 1 is a perfect guess. Neither model saw these numbers, with one exception: the Galaxy Zoo answers (marked *) are Zoobot's own predictions, so Zoobot is bound to do well on them.</p>
+        <div class="rows" id="r2"></div>
+      </div>
+      <div class="blk" id="agreeBlk" hidden>
+        <p id="agreeAll">The two models share <b>3.0%</b> of each galaxy's 10 nearest neighbors. That beats chance (0.1%), but it means they mostly disagree about which galaxies look alike.</p>
+      </div>
+      <div class="blk">
+        <h3>How much survives the trip to 2D</h3>
+        <p class="small">Squeezing hundreds of dimensions onto a flat grid loses a lot. Here's the share of each galaxy's 10 nearest neighbors that still sit among its 10 nearest grid cells.</p>
+        <div class="rows" id="keep"></div>
+        <p class="small" id="snap" style="margin-top:12px"></p>
+      </div>
+      <div class="blk">
+        <p class="small">Shortcuts: <kbd>M</kbd> MAE, <kbd>Z</kbd> Zoobot, <kbd>Space</kbd> switch models, <kbd>G</kbd> grid, <kbd>U</kbd> UMAP, <kbd>C</kbd> framing, <kbd>F</kbd> fit map, <kbd>Esc</kbd> close details.</p>
+        <p class="small">The images come from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1">mwalmsley/euclid_q1</a> and the embeddings from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings">mwalmsley/euclid_q1_embeddings</a>. The models are the masked autoencoder from <a href="https://arxiv.org/abs/2510.23749">Wu &amp; Walmsley (2025)</a> (ViT-S/8 trained on Euclid RR2, last layer, 384 numbers per galaxy) and <a href="https://huggingface.co/mwalmsley/zoobot-encoder-euclid-convnext-base">Zoobot ConvNeXt-Base</a> fine-tuned on Galaxy Zoo Euclid (1,024 numbers). The catalog values come from the <a href="https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog">Q1 morphology catalog</a>, and <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> builds the grid. There's also an <a href="../../site/">HSC version</a> of this map.</p>
+      </div>
+    </div>
+    <div id="sel" hidden></div>
+  </aside>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const cv = $('#gl'), stage = $('#stage'), statusEl = $('#status'), pill = $('#pill'), tip = $('#tip');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d = 2) => v == null ? '–' : v.toFixed(d);
+const RAMP = ['#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'];
+const MODELS = ['MAE', 'Zoobot'], MCOL = ['var(--ast)', 'var(--vit)'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- loading, started before anything else ----------
+async function getBytes(url, track, onLen) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  // a compressed response's Content-Length counts compressed bytes, but the reader yields decompressed ones
+  if (onLen) onLen(r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0);
+  if (!r.body) { const b = new Uint8Array(await r.arrayBuffer()); if (track) track(b.length); return b; }
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (track) track(value.length); }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB';
+let got = 0, sized = 0, want = 0; // all bytes; bytes of files with a known length; their total length
+const show = () => { $('#st-n').textContent = want ? `${kb(Math.min(sized, want))} of ${kb(want)}` : kb(got); if (want) $('#st-b').style.width = Math.min(100, sized / want * 100) + '%'; };
+const firstLoad = url => { let known = false;
+  return getBytes(url, n => { got += n; if (known) sized += n; show(); }, len => { if (len) { known = true; want += len; } show(); }); };
+const webp = b => new Blob([b], { type: 'image/webp' });
+const pMan = fetch('manifest.json').then(r => r.json());
+const pLay = firstLoad('grid.json').then(b => JSON.parse(new TextDecoder().decode(b)));
+const pA16 = firstLoad('a16.webp').then(webp);
+
+async function main() {
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+  if (!gl) throw new Error('this browser has WebGL2 turned off or does not support it');
+  const [man, lay, a16] = await Promise.all([pMan, pLay, pA16]);
+  const N = man.n, S = man.side, K = man.k, L = man.layer;
+  const T = man.tiles.cells, NT = man.tiles.n, TPX = man.tiles.px;
+  const P32 = man.atlas32.per, C32 = man.atlas32.cols, C16 = man.atlas16.cols, NP = man.atlas32.files.length;
+
+  // ---------- layouts: 0 MAE grid, 1 Zoobot grid, 2 MAE UMAP, 3 Zoobot UMAP ----------
+  const cell = man.models.map(m => Uint16Array.from(lay[m]));
+  const inv = cell.map(c => { const a = new Int32Array(S * S).fill(-1); c.forEach((v, g) => a[v] = g); return a; });
+  const pos = new Float32Array(4 * N * 2);
+  for (let m = 0; m < 2; m++) for (let g = 0; g < N; g++) {
+    const c = cell[m][g];
+    for (const l of [m, m + 2]) { const o = (l * N + g) * 2; pos[o] = c % S + 0.5; pos[o + 1] = Math.floor(c / S) + 0.5; }
+  }
+  const P = (l, g) => [pos[(l * N + g) * 2], pos[(l * N + g) * 2 + 1]];
+
+  // ---------- GL setup ----------
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const rgb = h => [1, 3, 5].map(i => (parseInt(h.substr(i, 2), 16) / 255).toFixed(4)).join(',');
+  const VS = `#version 300 es
+precision highp float; precision highp int; precision highp usampler2D;
+layout(location=0) in vec2 aC; layout(location=1) in int aG;
+uniform highp sampler2D uPos, uVF; uniform usampler2D uTM;
+uniform int uFrom, uTo, uPages, uHi, uModel, uHov, uSel;
+uniform float uT, uIn, uSz0, uSz1; uniform vec2 uC, uK;
+out vec2 vL; flat out vec4 vA; flat out int vSrc, vF; flat out float vV, vIn;
+const int S=${S}, T=${T}, NT=${NT}, P=${P32}, C32=${C32}, C16=${C16};
+float hash(int g){ return fract(sin(float(g)*12.9898+1.7)*43758.5453); }
+void main(){
+  int g=aG; ivec2 gi=ivec2(g%S, g/S);
+  vec2 p0=texelFetch(uPos, gi+ivec2(0,uFrom*S),0).rg, p1=texelFetch(uPos, gi+ivec2(0,uTo*S),0).rg;
+  float t=clamp((uT-hash(g)*0.35)/0.65,0.,1.); t=t*t*(3.-2.*t);
+  float e=clamp((uIn-hash(g+7)*0.5)/0.5,0.,1.); e=1.-(1.-e)*(1.-e)*(1.-e);
+  float sz=mix(uSz0,uSz1,t)*e;
+  gl_Position=vec4((mix(p0,p1,t)+(aC-0.5)*sz-uC)*uK,0.,1.);
+  vL=aC; vec2 vf=texelFetch(uVF,gi,0).rg; vV=vf.x;
+  int f=int(vf.y); if(g==uSel) f|=4; if(g==uHov) f|=8; vF=f;
+  vSrc=0; vIn=0.5/16.; vA=vec4(vec2(g%C16,g/C16)/float(C16),1./float(C16),0.);
+  if(((uPages>>(g/P))&1)==1){ int l=g%P; vA=vec4(vec2(l%C32,l/C32)/float(C32),1./float(C32),float(1+g/P)); vIn=0.5/32.; }
+  if(uHi==1 && uT>=1.){ ivec2 c=ivec2(floor(p1)); uint s=texelFetch(uTM, c/T+ivec2(0,uModel*NT),0).r;
+    if(s>0u){ vSrc=1; vA=vec4(vec2(c%T)/float(T),1./float(T),float(s-1u)); vIn=0.5/${TPX}.; } }
+}`;
+  const FS = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2DArray;
+uniform sampler2DArray uAt, uTi; uniform float uPx, uDim, uFr; uniform int uCol; uniform vec3 uRamp[7];
+in vec2 vL; flat in vec4 vA; flat in int vSrc, vF; flat in float vV, vIn; out vec4 o;
+void main(){
+  vec2 uv=vA.xy+vA.z*clamp(.5+(vL-.5)*uFr,vIn,1.-vIn);
+  vec3 c= vSrc==1 ? texture(uTi,vec3(uv,vA.w)).rgb : texture(uAt,vec3(uv,vA.w)).rgb;
+  if(uCol==1){ float l=dot(c,vec3(.3,.55,.15)); vec3 r=vec3(.24);
+    if(vV>-5.){ float x=clamp(vV,0.,1.)*6.; int i=int(min(floor(x),5.)); r=mix(uRamp[i],uRamp[i+1],x-float(i)); }
+    c=r*.8+l*.65; }
+  int f=vF; if(uDim<1. && (f&7)==0) c*=uDim;
+  vec2 q=abs(vL-.5)*uPx; float e=.5*uPx-max(q.x,q.y), w=clamp(uPx*.065,1.5,4.);
+  if((f&4)!=0){ if(e<w*1.6) c=vec3(.925,.922,.906); }
+  else if((f&3)==3){ if(e<w) c=vec3(${rgb('#e76624')}); else if(e<2.*w) c=vec3(${rgb('#00a888')}); }
+  else if((f&1)!=0){ if(e<w*1.3) c=vec3(${rgb('#e76624')}); }
+  else if((f&2)!=0){ if(e<w*1.3) c=vec3(${rgb('#00a888')}); }
+  if((f&12)==8 && e<max(1.2,w*.7)) c=mix(c,vec3(.925,.922,.906),.8);
+  float r=uPx>20.?min(uPx*.05,8.):0.; vec2 q2=q-(.5*uPx-r);
+  float sd=length(max(q2,0.))+min(max(q2.x,q2.y),0.)-r, a=clamp(.5-sd,0.,1.);
+  o=vec4(c*a,a);
+}`;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const U = {}; for (const n of ['uPos','uVF','uTM','uFrom','uTo','uPages','uHi','uModel','uHov','uSel','uT','uIn','uSz0','uSz1','uC','uK','uAt','uTi','uPx','uDim','uCol','uRamp','uFr']) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform3fv(U.uRamp, RAMP.flatMap(h => rgb(h).split(',').map(Number)));
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+  const mkTex = (unit, target) => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(target, t);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(target, k, v); return t; };
+  const near = target => { gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.NEAREST); };
+  // 0: positions, 1: value+flags, 2: tile map, 3: atlas array, 4: tile array
+  mkTex(0, gl.TEXTURE_2D); near(gl.TEXTURE_2D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, S, 4 * S, 0, gl.RG, gl.FLOAT, pos);
+  const vf = new Float32Array(2 * N).fill(0);
+  mkTex(1, gl.TEXTURE_2D); near(gl.TEXTURE_2D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, S, S, 0, gl.RG, gl.FLOAT, vf);
+  const tmap = new Uint8Array(NT * NT * 2);
+  mkTex(2, gl.TEXTURE_2D); near(gl.TEXTURE_2D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, NT, 2 * NT, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, tmap);
+  mkTex(3, gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 4, gl.RGBA8, L, L, 1 + NP);
+  const CAP = 40;
+  mkTex(4, gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, T * TPX, T * TPX, CAP);
+  [0, 1, 2, 3, 4].forEach((u, i) => gl.uniform1i(U[['uPos','uVF','uTM','uAt','uTi'][i]], u));
+  const putLayer = (bmp, layer) => { gl.activeTexture(gl.TEXTURE3);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, bmp.width, bmp.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
+  putLayer(await createImageBitmap(a16), 0);
+
+  const vao = (data, usage) => { const v = gl.createVertexArray(); gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+    gl.enableVertexAttribArray(1); gl.vertexAttribIPointer(1, 1, gl.INT, 0, 0); gl.vertexAttribDivisor(1, 1);
+    gl.bindVertexArray(null); return { v, b }; };
+  const all = vao(Int32Array.from({ length: N }, (_, i) => i), gl.STATIC_DRAW);
+  const over = vao(new Int32Array(64), gl.DYNAMIC_DRAW); let overN = 0;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  // ---------- state ----------
+  const st = { fr: 0.5, model: 0, mode: 0, from: 0, to: 0, t: 1, t0: 0, in: reduce ? 1 : 0, in0: 0, pages: 0, sel: -1, hov: -1, color: 'none',
+    cam: { x: S / 2, y: S / 2, z: 1 }, camA: null, camB: null, W: 1, H: 1, dpr: 1 };
+  const SIZE = [1, 0.85]; // quad size in cells: grid (shrunk by a 2 px gap when zoomed in), UMAP
+  const lidx = () => st.mode * 2 + st.model;
+  const hash01 = g => { const x = Math.sin(g * 12.9898 + 1.7) * 43758.5453; return x - Math.floor(x); };
+  const ease = (g, T) => { let t = Math.min(1, Math.max(0, (T - hash01(g) * 0.35) / 0.65)); return t * t * (3 - 2 * t); };
+  const fitZ = () => Math.min(st.W, st.H) / S * 0.96;
+
+  let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  function resize() {
+    st.dpr = Math.min(devicePixelRatio || 1, 2); st.W = stage.clientWidth; st.H = stage.clientHeight;
+    cv.width = Math.round(st.W * st.dpr); cv.height = Math.round(st.H * st.dpr); req();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+  st.cam.z = fitZ();
+
+  // ---------- 64 px tiles: per-layout mosaics, fetched only for the tiles in view ----------
+  const tiles = new Map(); let slots = Array(CAP).fill(null), inflight = 0; const queue = [];
+  const tkey = (m, x, y) => m * NT * NT + y * NT + x;
+  function tileBlob(m, x, y) {
+    const k = tkey(m, x, y); let e = tiles.get(k);
+    if (!e) { e = { m, x, y, slot: -1, used: 0, p: null }; tiles.set(k, e); }
+    if (!e.p) e.p = getBytes(man.tiles.pattern.replace('{m}', man.models[m]).replace('{x}', x).replace('{y}', y)).then(webp).catch(err => { e.p = null; throw err; });
+    return e;
+  }
+  function wantTiles(x0, y0, x1, y1) {
+    const m = st.model, now = performance.now();
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const e = tileBlob(m, x, y); e.used = now;
+      if (e.slot < 0 && !e.busy) { e.busy = true; queue.push(e); }
+    }
+    pump();
+  }
+  function pump() {
+    while (inflight < 6 && queue.length) {
+      const e = queue.shift(); inflight++;
+      e.p.then(createImageBitmap).then(bmp => {
+        let s = slots.indexOf(null);
+        if (s < 0) { let best = -1, bu = Infinity; slots.forEach((o, i) => { if (o.used < bu) { bu = o.used; best = i; } }); s = best; const o = slots[s]; o.slot = -1; tmap[o.m * NT * NT + o.y * NT + o.x] = 0; }
+        slots[s] = e; e.slot = s; tmap[e.m * NT * NT + e.y * NT + e.x] = s + 1;
+        gl.activeTexture(gl.TEXTURE4); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, s, bmp.width, bmp.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+        gl.activeTexture(gl.TEXTURE2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NT, 2 * NT, gl.RED_INTEGER, gl.UNSIGNED_BYTE, tmap);
+        bmp.close(); req();
+      }).catch(() => {}).finally(() => { e.busy = false; inflight--; pump(); });
+    }
+  }
+
+  // ---------- frame ----------
+  function frame(now) {
+    raf = 0;
+    if (st.in < 1) { if (!st.in0) st.in0 = now; st.in = Math.min(1, (now - st.in0) / 1100); if (st.in < 1) req(); }
+    if (st.t < 1) {
+      st.t = reduce ? 1 : Math.min(1, (now - st.t0) / 1500);
+      if (st.camA) { const e = ease(st.sel, st.t); st.cam.x = st.camA[0] + (st.camB[0] - st.camA[0]) * e; st.cam.y = st.camA[1] + (st.camB[1] - st.camA[1]) * e; }
+      if (st.t < 1) req(); else { st.from = st.to; st.camA = null; }
+    }
+    const { cam, W, H, dpr } = st, z = cam.z;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0.043, 0.051, 0.071, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    SIZE[0] = z * dpr > 24 ? 1 - 2 * dpr / (z * dpr) : 1;
+    const s1 = SIZE[st.to >> 1], cellPx = z * dpr * s1;
+    const hi = st.mode === 0 && st.t >= 1 && z * dpr >= 44;
+    if (hi) {
+      const x0 = Math.max(0, Math.floor((cam.x - W / 2 / z) / T)), x1 = Math.min(NT - 1, Math.floor((cam.x + W / 2 / z) / T));
+      const y0 = Math.max(0, Math.floor((cam.y - H / 2 / z) / T)), y1 = Math.min(NT - 1, Math.floor((cam.y + H / 2 / z) / T));
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) <= CAP - 4) wantTiles(x0, y0, x1, y1);
+    }
+    gl.uniform1i(U.uFrom, st.from); gl.uniform1i(U.uTo, st.to); gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uIn, st.in);
+    gl.uniform1f(U.uSz0, SIZE[st.from >> 1]); gl.uniform1f(U.uSz1, s1);
+    gl.uniform2f(U.uC, cam.x, cam.y); gl.uniform2f(U.uK, 2 * z / W, -2 * z / H);
+    gl.uniform1i(U.uPages, st.pages); gl.uniform1i(U.uHi, hi ? 1 : 0); gl.uniform1i(U.uModel, st.model);
+    gl.uniform1i(U.uHov, st.hov); gl.uniform1i(U.uSel, st.sel); gl.uniform1f(U.uPx, cellPx);
+    gl.uniform1f(U.uDim, st.sel >= 0 ? 0.32 : 1); gl.uniform1f(U.uFr, st.fr); gl.uniform1i(U.uCol, st.color === 'none' ? 0 : 1);
+    gl.bindVertexArray(all.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+    if (overN) { gl.bindVertexArray(over.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, overN); }
+    gl.bindVertexArray(null);
+  }
+
+  // ---------- views ----------
+  const names = ['mae', 'zoobot', 'mae-umap', 'zoobot-umap'];
+  function setView(model, mode, fromHash) {
+    if (model === st.model && mode === st.mode) return;
+    if (st.t < 1) { st.from = st.to; st.t = 1; }
+    const before = lidx(); st.model = model; st.mode = mode; const after = lidx();
+    st.from = before; st.to = after; st.t0 = performance.now(); st.t = 0;
+    if (st.sel >= 0) { const a = P(before, st.sel), b = P(after, st.sel);
+      st.camA = [st.cam.x, st.cam.y]; st.camB = [b[0] + st.cam.x - a[0], b[1] + st.cam.y - a[1]]; }
+    if (mode === 1 && st.sel < 0) st.camA = null;
+    ['m0', 'm1'].forEach((id, i) => $('#' + id).setAttribute('aria-pressed', i === model));
+    ['v0', 'v1'].forEach((id, i) => $('#' + id).setAttribute('aria-pressed', i === mode));
+    if (!fromHash) location.hash = names[after];
+    st.hov = -1; tip.hidden = true; req();
+  }
+  const fromHash = () => { const i = names.indexOf(location.hash.slice(1)); if (i >= 0) setView(i & 1, i >> 1, true); };
+  addEventListener('hashchange', fromHash);
+  $('#m0').onclick = () => setView(0, st.mode); $('#m1').onclick = () => setView(1, st.mode);
+  $('#v0').onclick = () => setView(st.model, 0); $('#v1').onclick = () => setView(st.model, 1);
+  const fit = () => { st.cam = { x: S / 2, y: S / 2, z: fitZ() }; req(); };
+  $('#fit').onclick = fit;
+  const setFrame = f => { st.fr = f ? 1 : 0.5; ['f0', 'f1'].forEach((id, i) => $('#' + id).setAttribute('aria-pressed', i === f)); req(); };
+  $('#f0').onclick = () => setFrame(0); $('#f1').onclick = () => setFrame(1);
+
+  // ---------- camera and picking ----------
+  const zoomAt = (sx, sy, f) => { const { cam } = st; const z2 = Math.min(320, Math.max(fitZ() * 0.6, cam.z * f));
+    const wx = cam.x + (sx - st.W / 2) / cam.z, wy = cam.y + (sy - st.H / 2) / cam.z;
+    cam.x = wx - (sx - st.W / 2) / z2; cam.y = wy - (sy - st.H / 2) / z2; cam.z = z2; req(); };
+  function pick(sx, sy) {
+    if (st.t < 1) return -1;
+    const { cam } = st, wx = cam.x + (sx - st.W / 2) / cam.z, wy = cam.y + (sy - st.H / 2) / cam.z;
+    if (st.mode === 0) { const cx = Math.floor(wx), cy = Math.floor(wy); return cx < 0 || cy < 0 || cx >= S || cy >= S ? -1 : inv[st.model][cy * S + cx]; }
+    const l = lidx(); let best = -1, bd = (SIZE[1] * 0.6) ** 2;
+    for (let g = 0; g < N; g++) { const dx = pos[(l * N + g) * 2] - wx, dy = pos[(l * N + g) * 2 + 1] - wy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = g; } }
+    return best;
+  }
+  const ptrs = new Map(); let down = null, pinch = null;
+  const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, xy(e));
+    if (ptrs.size === 1) { down = { p: xy(e), cam: { ...st.cam }, moved: false }; cv.classList.add('drag'); }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: st.cam.z }; down = null; } });
+  cv.addEventListener('pointermove', e => {
+    const p = xy(e);
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (pinch.z * d / pinch.d) / st.cam.z); return; }
+    if (down) { const dx = p[0] - down.p[0], dy = p[1] - down.p[1];
+      if (Math.abs(dx) + Math.abs(dy) > 4) down.moved = true;
+      if (down.moved) { st.cam.x = down.cam.x - dx / st.cam.z; st.cam.y = down.cam.y - dy / st.cam.z; tip.hidden = true; req(); return; } }
+    if (e.pointerType === 'mouse') hover(pick(p[0], p[1]), p);
+  });
+  const end = e => { ptrs.delete(e.pointerId); cv.classList.remove('drag');
+    if (down && !down.moved && ptrs.size === 0) { const p = xy(e); const g = pick(p[0], p[1]); select(g); }
+    if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) down = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (st.hov >= 0) { st.hov = -1; tip.hidden = true; req(); } });
+  cv.addEventListener('wheel', e => { e.preventDefault(); const p = xy(e);
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : 1); zoomAt(p[0], p[1], Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0018))); }, { passive: false });
+  cv.addEventListener('dblclick', e => { const p = xy(e); zoomAt(p[0], p[1], 2.5); });
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('select,input')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'm') setView(0, st.mode); else if (k === 'z') setView(1, st.mode);
+    else if (k === ' ') { e.preventDefault(); setView(1 - st.model, st.mode); }
+    else if (k === 'g') setView(st.model, 0); else if (k === 'u') setView(st.model, 1);
+    else if (k === 'f') fit(); else if (k === 'c') setFrame(st.fr < 1 ? 1 : 0); else if (k === 'escape') select(-1);
+    else if (k === '+' || k === '=') zoomAt(st.W / 2, st.H / 2, 1.5); else if (k === '-') zoomAt(st.W / 2, st.H / 2, 1 / 1.5);
+  });
+
+  // ---------- metadata, neighbors, sharper atlas (after first paint) ----------
+  let meta = null, knn = null;
+  const blobs32 = [];
+  function hover(g, p) {
+    if (g !== st.hov) { st.hov = g; req(); }
+    if (g < 0 || !meta) { tip.hidden = true; return; }
+    tip.hidden = false; tip.style.left = p[0] + 'px'; tip.style.top = p[1] + 'px';
+    tip.textContent = `VIS ${fmt(meta.vis[g])} mag · z = ${fmt(meta.z[g])} · ${meta.agree[g]} of ${K} shared`;
+  }
+  const nbOf = (m, g) => knn ? Array.from(knn.subarray((m * N + g) * K, (m * N + g + 1) * K)) : [];
+  function setFlags() {
+    for (let g = 0; g < N; g++) vf[2 * g + 1] = 0;
+    const ov = [];
+    if (st.sel >= 0) { for (const m of [0, 1]) for (const n of nbOf(m, st.sel)) { vf[2 * n + 1] = vf[2 * n + 1] | (1 << m); }
+      for (let g = 0; g < N; g++) if (vf[2 * g + 1]) ov.push(g); ov.push(st.sel); }
+    overN = ov.length; gl.bindBuffer(gl.ARRAY_BUFFER, over.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Int32Array.from(ov));
+    gl.activeTexture(gl.TEXTURE1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, S, S, gl.RG, gl.FLOAT, vf); req();
+  }
+  const COLOR = {
+    vis: { t: 'Brightness (VIS magnitude; lower is brighter)', v: g => meta.vis[g] },
+    vh: { t: 'Color (VIS − H, mag; higher is redder)', v: g => meta.vh[g] },
+    size: { t: 'Size (Kron radius in arcsec, log scale)', v: g => meta.rk[g] > 0 ? Math.log10(meta.rk[g]) : null, f: x => (10 ** x).toFixed(1) },
+    z: { t: 'Redshift (photometric)', v: g => meta.z[g] },
+    pr: { t: 'Star or artifact (Zoobot\'s Galaxy Zoo guess)', v: g => meta.pr[g], lo: 0, hi: 1 },
+    agree: { t: `Neighbors shared by both models (of ${K})`, v: g => meta.agree[g], lo: 0, hi: K, f: x => x.toFixed(0) },
+  };
+  function setColor(c) {
+    st.color = c; const L = $('#legend');
+    if (c === 'none' || !meta) { L.hidden = true; req(); return; }
+    const C = COLOR[c], vals = Array.from({ length: N }, (_, g) => C.v(g));
+    const ok = vals.filter(v => v != null && isFinite(v)).sort((a, b) => a - b);
+    const lo = C.lo ?? ok[Math.floor(ok.length * 0.02)], hi = C.hi ?? ok[Math.floor(ok.length * 0.98)];
+    vals.forEach((v, g) => vf[2 * g] = v == null || !isFinite(v) ? -10 : (v - lo) / (hi - lo));
+    gl.activeTexture(gl.TEXTURE1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, S, S, gl.RG, gl.FLOAT, vf);
+    $('#lt').textContent = C.t; const f = C.f || (x => x.toFixed(2));
+    $('#l0').textContent = f(lo); $('#l1').textContent = f(hi); L.hidden = false; req();
+  }
+  $('#color').onchange = e => setColor(e.target.value);
+
+  // thumbnails for the side panel, cropped straight out of the WebP atlases and tiles
+  async function crop64(g) {
+    const m = st.model, c = cell[m][g], cx = c % S, cy = Math.floor(c / S);
+    const e = tileBlob(m, Math.floor(cx / T), Math.floor(cy / T));
+    return createImageBitmap(await e.p, (cx % T) * TPX, (cy % T) * TPX, TPX, TPX);
+  }
+  async function crop32(g) {
+    const p = Math.floor(g / P32), l = g % P32;
+    if (blobs32[p]) return createImageBitmap(blobs32[p], (l % C32) * 32, Math.floor(l / C32) * 32, 32, 32);
+    return createImageBitmap(a16, (g % C16) * 16, Math.floor(g / C16) * 16, 16, 16);
+  }
+  const paint = (canvas, bmp) => { const x = canvas.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, canvas.width, canvas.height); bmp.close(); };
+
+  function select(g) {
+    st.sel = g; setFlags();
+    const about = $('#about'), sel = $('#sel');
+    if (g < 0) { about.hidden = false; sel.hidden = true; return; }
+    about.hidden = true; sel.hidden = false;
+    const id = meta ? meta.id[g] : '…';
+    const nA = nbOf(0, g), nV = nbOf(1, g), shared = nA.filter(x => nV.includes(x));
+    const row = list => list.map(n => `<button data-g="${n}" class="${shared.includes(n) ? 'both' : ''}" aria-label="Select this neighbor"><canvas width="96" height="96"></canvas></button>`).join('');
+    const c = cell[st.model][g];
+    sel.innerHTML = `
+      <div class="head"><canvas id="big" width="272" height="272" role="img" aria-label="Selected galaxy"></canvas>
+        <div><div class="small">Euclid Q1 object (tile and ID)</div><h2 class="oid">${esc(id)}</h2>
+          <dl><dt>VIS mag</dt><dd>${meta ? esc(fmt(meta.vis[g])) : '–'}</dd><dt>VIS − H</dt><dd>${meta ? esc(fmt(meta.vh[g])) : '–'}</dd>
+          <dt>Redshift</dt><dd>${meta ? esc(fmt(meta.z[g])) : '–'}</dd>
+          <dt>Size</dt><dd>${meta ? esc(fmt(meta.rk[g], 1)) + '″' : '–'}</dd><dt>Image width</dt><dd>${meta ? esc(fmt(meta.w[g], 1)) + '″' : '–'}</dd>
+          <dt>Grid cell</dt><dd>${esc(c % S)}, ${esc(Math.floor(c / S))}</dd></dl></div></div>
+      <dl style="margin-top:16px"><dt>RA, Dec</dt><dd>${meta ? esc(fmt(meta.ra[g], 5) + ', ' + fmt(meta.dec[g], 5)) : '–'}</dd>
+        <dt>Smooth</dt><dd>${meta ? esc(fmt(meta.sm[g])) : '–'}</dd>
+        <dt>Star or artifact</dt><dd>${meta ? esc(fmt(meta.pr[g])) : '–'}</dd></dl>
+      <p class="small" style="margin-top:8px">The last two are Zoobot's guesses at the share of Galaxy Zoo volunteers who would give each answer.</p>
+      <div class="blk"><p>${knn ? `The MAE and Zoobot agree on <b>${shared.length} of ${K}</b> of this galaxy's nearest neighbors; across the map, the average is ${esc(fmt(man.stats.mknn * K, 1))}. You'll find the shared ones framed in white.` : 'Loading neighbor lists…'}</p></div>
+      <h3><span class="dot" style="--c:var(--ast)"></span>MAE's ${K} nearest <span class="mute">outlined in orange on the map</span></h3><div class="nb">${row(nA)}</div>
+      <h3><span class="dot" style="--c:var(--vit)"></span>Zoobot's ${K} nearest <span class="mute">outlined in aqua on the map</span></h3><div class="nb">${row(nV)}</div>
+      <div class="btns"><button class="btn" id="copy">Copy object ID</button><button class="btn" id="close">Close details</button></div>`;
+    crop64(g).then(b => paint($('#big'), b)).catch(() => {});
+    sel.querySelectorAll('.nb button').forEach(b => { const n = +b.dataset.g;
+      crop32(n).then(bm => paint(b.firstChild, bm)).catch(() => {});
+      b.onclick = () => { select(n); const [x, y] = P(lidx(), n); st.cam.x = x; st.cam.y = y; req(); }; });
+    $('#close').onclick = () => select(-1);
+    $('#copy').onclick = e => { navigator.clipboard?.writeText(String(id)).then(() => e.target.textContent = 'Copied', () => e.target.textContent = 'Copy blocked'); };
+  }
+
+  // about panel figures, from the pipeline's stats
+  const sts = man.stats;
+  const bar = (label, v, i, txt) => `<div class="row"><span>${label}</span><span class="track"><i style="width:${(Math.max(0, v) * 100).toFixed(1)}%;--c:${MCOL[i]}"></i></span><b>${txt}</b></div>`;
+  $('#agreeAll b').textContent = (sts.mknn * 100).toFixed(1) + '%'; $('#agreeBlk').hidden = false;
+  $('#r2').innerHTML = Object.entries(sts.knn_r2).map(([name, v]) => `<div class="prop">${esc(name)}</div>` +
+    man.models.map((m, i) => bar(MODELS[i], v[m], i, v[m].toFixed(2))).join('')).join('');
+  $('#keep').innerHTML = man.models.map((m, i) => { const v = sts[m].knn_preserved_highdim_to_grid; return bar(MODELS[i], v, i, (v * 100).toFixed(0) + '%'); }).join('');
+  const opt = man.models.every(m => sts[m].certified_optimal);
+  $('#snap').textContent = `Most of that loss happens in UMAP, not in the snap. ShuffleSnap's grid ${opt ? 'is provably the closest possible fit' : 'is close to the closest possible fit'} to the UMAP layout, and a typical galaxy moves ${man.models.map((m, i) => `about ${Math.sqrt(sts[m].snap_mean_sq_disp_cells).toFixed(0)} cells under ${MODELS[i]}`).join(' and ')} to get there.`;
+
+  fromHash(); st.t = 1; st.from = st.to; st.camA = null; // a shared link opens on its view without animating
+  statusEl.hidden = true; req();
+
+  // background loads, in order of usefulness
+  let bg = 0; const track = n => { bg += n; pill.hidden = false; pill.style.opacity = 1; pill.textContent = `Loading sharper thumbnails · ${kb(bg)}`; };
+  const jobs = [
+    getBytes('meta.json', track).then(b => { meta = JSON.parse(new TextDecoder().decode(b)); $('#color').disabled = false; if (st.sel >= 0) select(st.sel); }),
+    getBytes('umap.json', track).then(b => { const u = JSON.parse(new TextDecoder().decode(b));
+      man.models.forEach((m, i) => u[m].forEach((v, j) => pos[((2 + i) * N) * 2 + j] = 0.5 + v / 9999 * (S - 1)));
+      gl.activeTexture(gl.TEXTURE0); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 2 * S, S, 2 * S, gl.RG, gl.FLOAT, pos.subarray(4 * N));
+      $('#v1').disabled = false; req(); }),
+    getBytes('knn.json', track).then(b => { const j = JSON.parse(new TextDecoder().decode(b)); knn = Uint16Array.from([...j[man.models[0]], ...j[man.models[1]]]); if (st.sel >= 0) select(st.sel); }),
+    ...man.atlas32.files.map((f, p) => getBytes(f, track).then(async b => { blobs32[p] = webp(b); putLayer(await createImageBitmap(blobs32[p]), 1 + p); st.pages |= 1 << p; req(); })),
+  ];
+  Promise.allSettled(jobs).then(() => { pill.textContent = `All thumbnails loaded · ${kb(got + bg)}`; setTimeout(() => pill.style.opacity = 0, 2500); });
+}
+main().catch(err => { statusEl.hidden = false; $('#st-t').textContent = "The map didn't load."; $('#st-n').textContent = err.message; console.error(err); });
+}
+</script>
+</body>
+</html>
