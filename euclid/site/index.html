@@ -132,8 +132,8 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
       <button id="v1" aria-pressed="false" disabled>UMAP</button>
     </div>
     <div class="seg" role="group" aria-label="Framing">
-      <button id="f0" aria-pressed="false" title="Show the middle half of each image">Close-up</button>
-      <button id="f1" aria-pressed="true" title="Show the whole image the models saw">Full</button>
+      <button id="f0" aria-pressed="true" title="Show the middle half of each image">Close-up</button>
+      <button id="f1" aria-pressed="false" title="Show the whole image the models saw">Full</button>
     </div>
     <div class="field">
       <label for="color">Color</label>
@@ -179,7 +179,7 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
       </div>
       <div class="blk">
         <p class="small">Shortcuts: <kbd>M</kbd> MAE, <kbd>Z</kbd> Zoobot, <kbd>Space</kbd> switch models, <kbd>G</kbd> grid, <kbd>U</kbd> UMAP, <kbd>C</kbd> framing, <kbd>F</kbd> fit map, <kbd>Esc</kbd> close details.</p>
-        <p class="small">The images come from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1">mwalmsley/euclid_q1</a> and the embeddings from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings">mwalmsley/euclid_q1_embeddings</a>. The models are the masked autoencoder from <a href="https://arxiv.org/abs/2510.23749">Wu &amp; Walmsley (2025)</a> (ViT-S/8 trained on Euclid RR2, last layer, 384 numbers per galaxy) and <a href="https://huggingface.co/mwalmsley/zoobot-encoder-euclid-convnext-base">Zoobot ConvNeXt-Base</a> fine-tuned on Galaxy Zoo Euclid (1,024 numbers). The catalog values come from the <a href="https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog">Q1 morphology catalog</a>, and <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> builds the grid. There's also an <a href="../../site/">HSC version</a>.</p>
+        <p class="small">The images come from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1">mwalmsley/euclid_q1</a> and the embeddings from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings">mwalmsley/euclid_q1_embeddings</a>. The models are the masked autoencoder from <a href="https://arxiv.org/abs/2510.23749">Wu &amp; Walmsley (2025)</a> (ViT-S/8 trained on Euclid RR2, last layer, 384 numbers per galaxy) and <a href="https://huggingface.co/mwalmsley/zoobot-encoder-euclid-convnext-base">Zoobot ConvNeXt-Base</a> fine-tuned on Galaxy Zoo Euclid (1,024 numbers). The catalog values come from the <a href="https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog">Q1 morphology catalog</a>, and <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> builds the grid. There's also an <a href="../../site/">HSC version</a> of this map.</p>
       </div>
     </div>
     <div id="sel" hidden></div>
@@ -323,7 +323,7 @@ void main(){
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   // ---------- state ----------
-  const st = { fr: 1, model: 0, mode: 0, from: 0, to: 0, t: 1, t0: 0, in: reduce ? 1 : 0, in0: 0, pages: 0, sel: -1, hov: -1, color: 'none',
+  const st = { fr: 0.5, model: 0, mode: 0, from: 0, to: 0, t: 1, t0: 0, in: reduce ? 1 : 0, in0: 0, pages: 0, sel: -1, hov: -1, color: 'none',
     cam: { x: S / 2, y: S / 2, z: 1 }, camA: null, camB: null, W: 1, H: 1, dpr: 1 };
   const SIZE = [1, 0.85]; // quad size in cells: grid (shrunk by a 2 px gap when zoomed in), UMAP
   const lidx = () => st.mode * 2 + st.model;

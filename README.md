@@ -76,9 +76,11 @@ answer Galaxy Zoo questions about each galaxy's shape. Both sets of embeddings a
 don't run either model. `euclid/run_all.sh` rebuilds everything in about 5 minutes, and the viewer is in
 `euclid/site/`.
 
+**Live viewer:** https://jwuphysics.github.io/galaxy-embedding-grid/euclid/site/
+
 * **Images:** [`mwalmsley/euclid_q1`](https://huggingface.co/datasets/mwalmsley/euclid_q1), config
-  `v1-gz_arcsinh_vis_y`. Each one combines the VIS and Y bands and is cropped to fit its galaxy, so the
-  viewer shows the whole image by default.
+  `v1-gz_arcsinh_vis_y`. Each one combines the VIS and Y bands and is cropped to fit its galaxy. Like the
+  HSC viewer, it opens in Close-up, which shows the middle half of each image.
 * **Embeddings:** [`mwalmsley/euclid_q1_embeddings`](https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings).
   We use the MAE's last layer (384 numbers per galaxy) and Zoobot ConvNeXt-Base (1,024 numbers). The paper used
   Zoobot ConvNeXt-Nano, but its embeddings aren't posted. The MAE's layers 9, 10, and 11 give nearly the same results.
