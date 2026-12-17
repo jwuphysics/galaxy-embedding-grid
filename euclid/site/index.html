@@ -34,6 +34,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px
 header>div:first-child{flex:1 1 300px}
 h1{font:600 26px/1.1 var(--sans);letter-spacing:-.02em;margin:0}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.maps{font-size:13px;color:var(--mute);margin:0 0 4px}.maps a{color:var(--mute);text-decoration:none}.maps a:hover{color:var(--ink);text-decoration:underline}.maps b{color:var(--ink);font-weight:500}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
 
 button,select{font:500 15px/1 var(--sans);color:var(--ink);min-height:44px}
@@ -119,6 +120,7 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
 <a class="skip" href="#info">Skip to the details panel</a>
 <header>
   <div>
+    <nav class="maps" aria-label="Maps"><a href="../../">All maps</a> · <b aria-current="page">Euclid</b> · <a href="../../site/">HSC</a></nav>
     <h1>Euclid galaxy embedding grid</h1>
     <p>10,000 Euclid Q1 galaxies on a 100 × 100 grid. Pick a model and you can watch them rearrange.</p>
   </div>
