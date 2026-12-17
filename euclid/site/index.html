@@ -132,18 +132,18 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
       <button id="v1" aria-pressed="false" disabled>UMAP</button>
     </div>
     <div class="seg" role="group" aria-label="Framing">
-      <button id="f0" aria-pressed="false" title="Show the central half of each cutout">Close-up</button>
-      <button id="f1" aria-pressed="true" title="Show the full cutout the models saw, framed to each galaxy's size">Full</button>
+      <button id="f0" aria-pressed="false" title="Show the middle half of each image">Close-up</button>
+      <button id="f1" aria-pressed="true" title="Show the whole image the models saw">Full</button>
     </div>
     <div class="field">
       <label for="color">Color</label>
       <select id="color" disabled>
         <option value="none">Image</option>
-        <option value="vis">VIS magnitude</option>
-        <option value="vh">VIS − H color</option>
+        <option value="vis">Brightness</option>
+        <option value="vh">Color</option>
         <option value="size">Size</option>
-        <option value="z">Photo-z</option>
-        <option value="pr">Problem / artifact</option>
+        <option value="z">Redshift</option>
+        <option value="pr">Star or artifact</option>
         <option value="agree">Model agreement</option>
       </select>
     </div>
@@ -160,12 +160,12 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
   </div>
   <aside id="info" tabindex="-1">
     <div id="about">
-      <h2>A random 10,000 of Euclid's Q1 galaxies, sorted by two foundation models</h2>
-      <p>Every tile is a VIS + Y cutout from Euclid Q1, framed to the galaxy's size. The arrangements come from two models' precomputed embeddings: the self-supervised masked autoencoder (MAE) from Wu &amp; Walmsley (2025), and Zoobot, which was fine-tuned on Galaxy Zoo Euclid labels. UMAP squashes each embedding down to 2D, and ShuffleSnap snaps the result onto this grid.</p>
+      <h2>The MAE sorts galaxies by brightness and size, Zoobot by Galaxy Zoo type</h2>
+      <p>Every tile is a Euclid image of one galaxy, made from the VIS and Y bands and cropped to fit that galaxy. We arranged the same 10,000 galaxies with two models. The MAE learned by filling in images with most of their pixels hidden, and it never saw a label. Zoobot learned to answer Galaxy Zoo questions about each galaxy's shape. UMAP squashes each model's embedding down to 2D, and ShuffleSnap snaps the result onto this grid.</p>
       <p>Switch models and you can follow each galaxy to its new spot. Click any galaxy to see who its neighbors are under each model.</p>
       <div class="blk">
         <h3>What the neighbors tell us</h3>
-        <p class="small">Take a galaxy's 10 nearest neighbors in the embedding, average their catalog values, and see how well that predicts the galaxy's own value. The bars show R². The Galaxy Zoo values are Zoobot's own predictions, so Zoobot wins those by construction.</p>
+        <p class="small">Take a galaxy's 10 nearest neighbors under a model, average their catalog values, and see how well that guesses the galaxy's own value. The bars show R², where 1 is a perfect guess. Neither model saw these numbers, with one exception: the Galaxy Zoo answers (marked *) are Zoobot's own predictions, so Zoobot is bound to do well on them.</p>
         <div class="rows" id="r2"></div>
       </div>
       <div class="blk" id="agreeBlk" hidden>
@@ -173,13 +173,13 @@ dt{color:var(--mute);font-family:var(--sans)}dd{margin:0}
       </div>
       <div class="blk">
         <h3>How much survives the trip to 2D</h3>
-        <p class="small">Squeezing hundreds of dimensions onto a grid costs a lot. Here's the share of each galaxy's 10 nearest neighbors that still sit among its 10 nearest grid cells.</p>
+        <p class="small">Squeezing hundreds of dimensions onto a flat grid loses a lot. Here's the share of each galaxy's 10 nearest neighbors that still sit among its 10 nearest grid cells.</p>
         <div class="rows" id="keep"></div>
         <p class="small" id="snap" style="margin-top:12px"></p>
       </div>
       <div class="blk">
         <p class="small">Shortcuts: <kbd>M</kbd> MAE, <kbd>Z</kbd> Zoobot, <kbd>Space</kbd> switch models, <kbd>G</kbd> grid, <kbd>U</kbd> UMAP, <kbd>C</kbd> framing, <kbd>F</kbd> fit map, <kbd>Esc</kbd> close details.</p>
-        <p class="small">Cutouts come from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1">mwalmsley/euclid_q1</a> (gz_arcsinh_vis_y), and embeddings from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings">mwalmsley/euclid_q1_embeddings</a>: the RR2 MAE (ViT-S/8, final block, 384-d; <a href="https://arxiv.org/abs/2510.23749">Wu &amp; Walmsley 2025</a>) and Zoobot ConvNeXt-Base fine-tuned on GZ Euclid (1024-d). Catalog values come from <a href="https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog">the Q1 morphology catalog</a>. <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> builds the grid. There's also an <a href="../../site/">HSC version</a>.</p>
+        <p class="small">The images come from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1">mwalmsley/euclid_q1</a> and the embeddings from <a href="https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings">mwalmsley/euclid_q1_embeddings</a>. The models are the masked autoencoder from <a href="https://arxiv.org/abs/2510.23749">Wu &amp; Walmsley (2025)</a> (ViT-S/8 trained on Euclid RR2, last layer, 384 numbers per galaxy) and <a href="https://huggingface.co/mwalmsley/zoobot-encoder-euclid-convnext-base">Zoobot ConvNeXt-Base</a> fine-tuned on Galaxy Zoo Euclid (1,024 numbers). The catalog values come from the <a href="https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog">Q1 morphology catalog</a>, and <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> builds the grid. There's also an <a href="../../site/">HSC version</a>.</p>
       </div>
     </div>
     <div id="sel" hidden></div>
@@ -477,7 +477,7 @@ void main(){
     if (g !== st.hov) { st.hov = g; req(); }
     if (g < 0 || !meta) { tip.hidden = true; return; }
     tip.hidden = false; tip.style.left = p[0] + 'px'; tip.style.top = p[1] + 'px';
-    tip.textContent = `VIS ${fmt(meta.vis[g])} · z ${fmt(meta.z[g])} · ${meta.agree[g]} of ${K} shared`;
+    tip.textContent = `VIS ${fmt(meta.vis[g])} mag · z = ${fmt(meta.z[g])} · ${meta.agree[g]} of ${K} shared`;
   }
   const nbOf = (m, g) => knn ? Array.from(knn.subarray((m * N + g) * K, (m * N + g + 1) * K)) : [];
   function setFlags() {
@@ -489,11 +489,11 @@ void main(){
     gl.activeTexture(gl.TEXTURE1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, S, S, gl.RG, gl.FLOAT, vf); req();
   }
   const COLOR = {
-    vis: { t: 'VIS magnitude', v: g => meta.vis[g] },
-    vh: { t: 'VIS − H color (mag)', v: g => meta.vh[g] },
-    size: { t: 'Kron radius (″, log scale)', v: g => meta.rk[g] > 0 ? Math.log10(meta.rk[g]) : null, f: x => (10 ** x).toFixed(1) },
-    z: { t: 'Photometric redshift', v: g => meta.z[g] },
-    pr: { t: 'Problem / artifact (Zoobot-predicted GZ fraction)', v: g => meta.pr[g], lo: 0, hi: 1 },
+    vis: { t: 'Brightness (VIS magnitude; lower is brighter)', v: g => meta.vis[g] },
+    vh: { t: 'Color (VIS − H, mag; higher is redder)', v: g => meta.vh[g] },
+    size: { t: 'Size (Kron radius in arcsec, log scale)', v: g => meta.rk[g] > 0 ? Math.log10(meta.rk[g]) : null, f: x => (10 ** x).toFixed(1) },
+    z: { t: 'Redshift (photometric)', v: g => meta.z[g] },
+    pr: { t: 'Star or artifact (Zoobot\'s Galaxy Zoo guess)', v: g => meta.pr[g], lo: 0, hi: 1 },
     agree: { t: `Neighbors shared by both models (of ${K})`, v: g => meta.agree[g], lo: 0, hi: K, f: x => x.toFixed(0) },
   };
   function setColor(c) {
@@ -533,14 +533,15 @@ void main(){
     const c = cell[st.model][g];
     sel.innerHTML = `
       <div class="head"><canvas id="big" width="272" height="272" role="img" aria-label="Selected galaxy"></canvas>
-        <div><div class="small">Euclid Q1 object (tile_object)</div><h2 class="oid">${esc(id)}</h2>
-          <dl><dt>VIS</dt><dd>${meta ? esc(fmt(meta.vis[g])) : '–'}</dd><dt>VIS − H</dt><dd>${meta ? esc(fmt(meta.vh[g])) : '–'}</dd>
-          <dt>Photo-z</dt><dd>${meta ? esc(fmt(meta.z[g])) : '–'}</dd>
-          <dt>Kron r</dt><dd>${meta ? esc(fmt(meta.rk[g], 1)) + '″' : '–'}</dd><dt>Cutout</dt><dd>${meta ? esc(fmt(meta.w[g], 1)) + '″' : '–'}</dd>
+        <div><div class="small">Euclid Q1 object (tile and ID)</div><h2 class="oid">${esc(id)}</h2>
+          <dl><dt>VIS mag</dt><dd>${meta ? esc(fmt(meta.vis[g])) : '–'}</dd><dt>VIS − H</dt><dd>${meta ? esc(fmt(meta.vh[g])) : '–'}</dd>
+          <dt>Redshift</dt><dd>${meta ? esc(fmt(meta.z[g])) : '–'}</dd>
+          <dt>Size</dt><dd>${meta ? esc(fmt(meta.rk[g], 1)) + '″' : '–'}</dd><dt>Image width</dt><dd>${meta ? esc(fmt(meta.w[g], 1)) + '″' : '–'}</dd>
           <dt>Grid cell</dt><dd>${esc(c % S)}, ${esc(Math.floor(c / S))}</dd></dl></div></div>
       <dl style="margin-top:16px"><dt>RA, Dec</dt><dd>${meta ? esc(fmt(meta.ra[g], 5) + ', ' + fmt(meta.dec[g], 5)) : '–'}</dd>
-        <dt>GZ smooth</dt><dd>${meta ? esc(fmt(meta.sm[g])) : '–'} <span class="small">Zoobot-predicted</span></dd>
-        <dt>GZ problem</dt><dd>${meta ? esc(fmt(meta.pr[g])) : '–'} <span class="small">Zoobot-predicted</span></dd></dl>
+        <dt>Smooth</dt><dd>${meta ? esc(fmt(meta.sm[g])) : '–'}</dd>
+        <dt>Star or artifact</dt><dd>${meta ? esc(fmt(meta.pr[g])) : '–'}</dd></dl>
+      <p class="small" style="margin-top:8px">The last two are Zoobot's guesses at the share of Galaxy Zoo volunteers who would give each answer.</p>
       <div class="blk"><p>${knn ? `The MAE and Zoobot agree on <b>${shared.length} of ${K}</b> of this galaxy's nearest neighbors; across the map, the average is ${esc(fmt(man.stats.mknn * K, 1))}. You'll find the shared ones framed in white.` : 'Loading neighbor lists…'}</p></div>
       <h3><span class="dot" style="--c:var(--ast)"></span>MAE's ${K} nearest <span class="mute">outlined in orange on the map</span></h3><div class="nb">${row(nA)}</div>
       <h3><span class="dot" style="--c:var(--vit)"></span>Zoobot's ${K} nearest <span class="mute">outlined in aqua on the map</span></h3><div class="nb">${row(nV)}</div>

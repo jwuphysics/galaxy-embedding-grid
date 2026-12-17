@@ -74,7 +74,7 @@ def files(prefix):
 
 
 def hf_open(path):
-    # No read-ahead cache: exact range reads. Any read-ahead block would drag in neighbouring image bytes.
+    # No read-ahead cache: exact range reads. Any read-ahead block would drag in neighboring image bytes.
     return fs.open(path, "rb", block_size=1 << 20, cache_type="none")
 
 

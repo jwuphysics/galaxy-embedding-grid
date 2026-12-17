@@ -69,24 +69,30 @@ A few things worth knowing:
 
 ## Euclid version
 
-`euclid/` does the same thing for 10,000 random **Euclid Q1** galaxies, using precomputed embeddings
-from two models: the self-supervised **masked autoencoder** of [Wu & Walmsley (2025)](https://arxiv.org/abs/2510.23749)
-(ViT-S/8 trained on RR2, final block, 384-d) and **Zoobot** (ConvNeXt-Base fine-tuned on Galaxy Zoo Euclid, 1024-d).
-No model runs locally. `euclid/run_all.sh` rebuilds everything in about 5 minutes, and the viewer lives in
-`euclid/site/` (on Pages: `/euclid/site/`).
+`euclid/` does the same thing for 10,000 random galaxies from **Euclid Q1**, with two different models.
+The **MAE** is the masked autoencoder from [Wu & Walmsley (2025)](https://arxiv.org/abs/2510.23749). It learned
+by filling in Euclid images with most of their pixels hidden, and it never saw a label. **Zoobot** learned to
+answer Galaxy Zoo questions about each galaxy's shape. Both sets of embeddings are already on HuggingFace, so we
+don't run either model. `euclid/run_all.sh` rebuilds everything in about 5 minutes, and the viewer is in
+`euclid/site/`.
 
-* **Cutouts:** [`mwalmsley/euclid_q1`](https://huggingface.co/datasets/mwalmsley/euclid_q1), `v1-gz_arcsinh_vis_y`
-  (VIS + Y JPEGs, each framed to its galaxy's size, so the viewer defaults to the full frame).
-* **Embeddings:** [`mwalmsley/euclid_q1_embeddings`](https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings),
-  joined on `id_str`. Images and embeddings are shuffled independently, so the fetch reads every id column
-  and pulls only the row groups where a random set of image row groups and embedding row groups intersect
-  (about 1 GB in total).
-* **Catalog values** (photo-z, mass, Sérsic index, fluxes, Zoobot-predicted GZ fractions) come from
+* **Images:** [`mwalmsley/euclid_q1`](https://huggingface.co/datasets/mwalmsley/euclid_q1), config
+  `v1-gz_arcsinh_vis_y`. Each one combines the VIS and Y bands and is cropped to fit its galaxy, so the
+  viewer shows the whole image by default.
+* **Embeddings:** [`mwalmsley/euclid_q1_embeddings`](https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings).
+  We use the MAE's last layer (384 numbers per galaxy) and Zoobot ConvNeXt-Base (1,024 numbers). The paper used
+  Zoobot ConvNeXt-Nano, but its embeddings aren't posted. The MAE's layers 9, 10, and 11 give nearly the same results.
+* **Download size:** the images and the embeddings are stored in different random orders. So the fetch first reads
+  every galaxy's ID, which is cheap, and then downloads only the chunks where the two overlap. That comes to
+  about 1 GB instead of 11 GB.
+* **Catalog values** (redshift, stellar mass, fluxes, shape) come from
   [`juanpabloalfonzo/euclid-morphology-catalog`](https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog).
-  The volunteer labels in `mwalmsley/gz_euclid` can't be used, because they come from other Q1 tiles.
-* The MAE's neighbors predict brightness, size, color and photo-z better than Zoobot's. Zoobot does
-  better on the Galaxy Zoo fractions, but those are its own predictions. The two models share 3.0% of each
-  galaxy's 10 nearest neighbors. MAE blocks 9, 10, and 11 give nearly identical results.
+  Its Galaxy Zoo answers are Zoobot's predictions, not volunteer votes. We couldn't use the volunteer votes in
+  `mwalmsley/gz_euclid`, because they cover other parts of the sky.
+
+What we see: the MAE's neighbors are better at predicting brightness, size, color, and redshift. Zoobot's neighbors
+are better at predicting Galaxy Zoo answers, but those answers are Zoobot's own predictions. The two models share
+3.0% of each galaxy's 10 nearest neighbors, so they mostly disagree about which galaxies look alike.
 
 ## Why it loads fast
 

@@ -38,21 +38,21 @@ def mag(f):
 
 def properties(cat):
     """Catalog values whose neighbor-average we score. The first group is measured independently of both
-    models; the "Zoobot-predicted" group comes from a Zoobot model, so it favors Zoobot by construction."""
+    models; the starred group is Zoobot-predicted Galaxy Zoo answers, so it favors Zoobot by construction."""
     gz = lambda c: cat[f"gzpred_{c}_fraction"].astype(float)
     pos = lambda c: cat[c].astype(float).where(cat[c] > 0)
     return {
-        "VIS magnitude": cat.mag_segmentation.astype(float),
-        "VIS − H color": mag(cat.flux_vis_1fwhm_aper) - mag(cat.flux_h_1fwhm_aper),
-        "Size (log Kron radius)": np.log10(pos("kron_radius")),
-        "Ellipticity": cat.ellipticity.astype(float),
-        "Sérsic index (log)": np.log10(pos("sersic_sersic_vis_index")),
-        "Photo-z": pos("phz_median"),
-        "Stellar mass (log M☉)": pos("phz_pp_median_stellarmass"),
-        "Smooth (Zoobot-predicted)": gz("smooth-or-featured_smooth"),
-        "Edge-on disk (Zoobot-predicted)": gz("disk-edge-on_yes"),
-        "Spiral arms (Zoobot-predicted)": gz("has-spiral-arms_yes"),
-        "Problem / artifact (Zoobot-predicted)": gz("smooth-or-featured_problem"),
+        "Brightness (VIS mag)": cat.mag_segmentation.astype(float),
+        "Color (VIS − H)": mag(cat.flux_vis_1fwhm_aper) - mag(cat.flux_h_1fwhm_aper),
+        "Size (Kron radius)": np.log10(pos("kron_radius")),
+        "Flattening (ellipticity)": cat.ellipticity.astype(float),
+        "Light profile (Sérsic index)": np.log10(pos("sersic_sersic_vis_index")),
+        "Redshift (photo-z)": pos("phz_median"),
+        "Stellar mass": pos("phz_pp_median_stellarmass"),
+        "Smooth*": gz("smooth-or-featured_smooth"),
+        "Edge-on disk*": gz("disk-edge-on_yes"),
+        "Spiral arms*": gz("has-spiral-arms_yes"),
+        "Star or artifact*": gz("smooth-or-featured_problem"),
     }
 
 
