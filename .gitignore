@@ -8,3 +8,9 @@ __pycache__/
 *.pyc
 logs_*.txt
 .DS_Store
+
+# Euclid: large intermediates, rebuilt by euclid/pipeline/01_fetch.py (~3 min)
+euclid/data/jpeg.parquet
+euclid/data/thumb64.npy
+euclid/data/emb_mae_b9.npy
+euclid/data/emb_mae_b10.npy

@@ -67,6 +67,27 @@ A few things worth knowing:
 * The ViT learned from everyday photos, not survey images, and the two models are close in size
   (95M and 86M parameters).
 
+## Euclid version
+
+`euclid/` does the same thing for 10,000 random **Euclid Q1** galaxies, using precomputed embeddings
+from two models: the self-supervised **masked autoencoder** of [Wu & Walmsley (2025)](https://arxiv.org/abs/2510.23749)
+(ViT-S/8 trained on RR2, final block, 384-d) and **Zoobot** (ConvNeXt-Base fine-tuned on Galaxy Zoo Euclid, 1024-d).
+No model runs locally. `euclid/run_all.sh` rebuilds everything in about 5 minutes, and the viewer lives in
+`euclid/site/` (on Pages: `/euclid/site/`).
+
+* **Cutouts:** [`mwalmsley/euclid_q1`](https://huggingface.co/datasets/mwalmsley/euclid_q1), `v1-gz_arcsinh_vis_y`
+  (VIS + Y JPEGs, each framed to its galaxy's size, so the viewer defaults to the full frame).
+* **Embeddings:** [`mwalmsley/euclid_q1_embeddings`](https://huggingface.co/datasets/mwalmsley/euclid_q1_embeddings),
+  joined on `id_str`. Images and embeddings are shuffled independently, so the fetch reads every id column
+  and pulls only the row groups where a random set of image row groups and embedding row groups intersect
+  (about 1 GB in total).
+* **Catalog values** (photo-z, mass, Sérsic index, fluxes, Zoobot-predicted GZ fractions) come from
+  [`juanpabloalfonzo/euclid-morphology-catalog`](https://huggingface.co/datasets/juanpabloalfonzo/euclid-morphology-catalog).
+  The volunteer labels in `mwalmsley/gz_euclid` can't be used, because they come from other Q1 tiles.
+* The MAE's neighbors predict brightness, size, color and photo-z better than Zoobot's. Zoobot does
+  better on the Galaxy Zoo fractions, but those are its own predictions. The two models share 3.0% of each
+  galaxy's 10 nearest neighbors. MAE blocks 9, 10, and 11 give nearly identical results.
+
 ## Why it loads fast
 
 * **The first paint is 524 KB:** `manifest.json`, `grid.json` (which cell each galaxy goes in), and
