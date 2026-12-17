@@ -3,11 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HSC galaxy embedding grid</title>
-<meta http-equiv="refresh" content="0; url=site/">
-<link rel="canonical" href="site/">
+<title>Galaxy embedding grids</title>
+<meta name="description" content="Two maps of 10,000 galaxies each, arranged on a 100 × 100 grid by neural-network embeddings: one from Euclid, one from Hyper Suprime-Cam.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Galaxy embedding grids">
+<meta property="og:description" content="10,000 galaxies on a 100 × 100 grid, arranged by neural-network embeddings. Pick Euclid or Hyper Suprime-Cam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#10131a;--raise:#181c26;--line:#252b37;--ink:#ecebe7;--soft:#d6d5d0;--mute:#a3a9b4;
+  --sans:"Geist",system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding:48px 24px}
+main{max-width:960px;margin:0 auto}
+h1{font:600 32px/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 32px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;color:inherit;text-decoration:none;
+  transition:border-color 150ms var(--ease),transform 150ms var(--ease)}
+a.card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#07080b}
+.body{padding:16px 20px 20px}
+h2{font:600 22px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 8px}
+.body p{margin:0 0 12px;color:var(--soft)}
+.meta{font-size:14px;color:var(--mute);margin:0}
+.go{display:inline-block;margin-top:12px;font-weight:500}
+@media(hover:hover) and (pointer:fine){a.card:hover{border-color:#3a4252;transform:translateY(-2px)}a.card:hover .go{text-decoration:underline}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+footer{margin-top:32px;font-size:14px;color:var(--mute)}
+footer a{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
-<body style="background:#0b0d12;color:#ecebe7;font:16px/1.5 system-ui,sans-serif;padding:24px">
-<p>The viewer is at <a href="site/" style="color:#ecebe7">site/</a>.</p>
+<body>
+<main>
+  <h1>Galaxy embedding grids</h1>
+  <p class="lede">Each map puts 10,000 galaxy images on a 100 × 100 grid, so that galaxies a model thinks look alike sit near each other. Pick a survey, then switch between two models and watch the galaxies rearrange.</p>
+  <div class="cards">
+    <a class="card" href="euclid/site/">
+      <img src="euclid/site/t/mae/4_4.webp" width="640" height="640" alt="A patch of the Euclid grid: 100 galaxy images arranged by the masked autoencoder">
+      <div class="body">
+        <h2>Euclid</h2>
+        <p>10,000 random galaxies from Euclid's first data release (Q1), in the VIS and Y bands.</p>
+        <p class="meta">Models: a masked autoencoder (Wu &amp; Walmsley 2025) and Zoobot</p>
+        <span class="go">Open the Euclid map →</span>
+      </div>
+    </a>
+    <a class="card" href="site/">
+      <img src="site/t/astropt/4_4.webp" width="640" height="640" alt="A patch of the HSC grid: 100 galaxy images arranged by AstroPT">
+      <div class="body">
+        <h2>Hyper Suprime-Cam</h2>
+        <p>10,000 galaxies from the Hyper Suprime-Cam survey, in the g, r, and z bands.</p>
+        <p class="meta">Models: AstroPT and a ViT trained on ImageNet photos</p>
+        <span class="go">Open the HSC map →</span>
+      </div>
+    </a>
+  </div>
+  <footer>Code and data: <a href="https://github.com/jwuphysics/galaxy-embedding-grid">github.com/jwuphysics/galaxy-embedding-grid</a></footer>
+</main>
 </body>
 </html>
